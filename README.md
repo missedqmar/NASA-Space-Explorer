@@ -1,56 +1,29 @@
-# Project: NASA Space Explorer App (JSON Edition)
+# NASA Space Explorer
 
-NASA publishes an [**Astronomy Picture of the Day (APOD)**](https://apod.nasa.gov/apod/archivepixFull.html)—images and videos with short explanations about our universe.
+A small astronomy gallery built with HTML, CSS, and JavaScript. Choose **Get Space Images**, then open a photo or video to see its date, explanation, and credit when available. Use Tab and Enter to browse by keyboard and Escape to close the details.
 
-In this project, you’ll build a gallery that fetches APOD-style entries from a **provided JSON feed** (same field names as the real APOD API). Render a grid of items and a modal with details.
+I extended the [Global Career Accelerator starter](https://github.com/Career-Accelerator-Classroom/09-nasa-space-explorer-v2) with gallery cards, a detail dialog, and a random space fact. The [classroom JSON feed](https://cdn.jsdelivr.net/gh/GCA-Classroom/apod/data.json) is a sample of Astronomy Picture of the Day entries. It doesn't update daily or require an API key.
 
----
+The feed still points to retired NASA image paths. The gallery uses each original HD filename to build a [NASA Science](https://science.nasa.gov/apod/) preview and full-size link. Video entries keep their own thumbnail and source.
 
-## Data Source (CDN)
+## Run locally
 
-Use this URL in your `fetch` request:
+From the project directory, start a static server with Python 3.
 
-```js
-https://cdn.jsdelivr.net/gh/GCA-Classroom/apod/data.json
+```sh
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-- The file returns an **array** of APOD-like objects.  
-- Keys mirror NASA’s APOD API: `date`, `title`, `explanation`, `media_type`, `url`, `hdurl` (images only), optional `thumbnail_url` (videos), and `service_version`.
+Open [localhost:8000](http://127.0.0.1:8000/). The feed and media require internet access. If the feed fails, select **Get Space Images** again. A missing preview still leaves the title and details available.
 
-### Example object (image)
+## Browser checks
 
-```json
-{
-  "date": "2025-10-01",
-  "title": "NGC 6960: The Witch's Broom Nebula",
-  "explanation": "…",
-  "media_type": "image",
-  "url": "https://apod.nasa.gov/apod/image/2510/WitchBroom_Meyers_1080.jpg",
-  "hdurl": "https://apod.nasa.gov/apod/image/2510/WitchBroom_Meyers_6043.jpg",
-  "service_version": "v1",
-  "copyright": "Brian Meyers"
-}
+The optional Playwright test intercepts the feed and remote media, so it works offline after setup.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/gallery.py
 ```
 
-### Example object (with video)
-Not all APOD entries are images. Some are YouTube videos. Detect video entries and handle them appropriately by either embedding the video, displaying the thumbnail image, or providing a clear, clickable link to the video. 
-
-The goal is to ensure users can easily access or clearly view content regardless of its media type.
-
-```json
-{
-  "date": "2024-06-30",
-  "title": "Earthrise: A Video Reconstruction",
-  "explanation": "…",
-  "media_type": "video",
-  "url": "https://www.youtube.com/embed/1R5QqhPq1Ik",
-  "thumbnail_url": "https://img.youtube.com/vi/1R5QqhPq1Ik/hqdefault.jpg",
-  "service_version": "v1"
-}
-```
-
-### Your Task
-* **Fetch the JSON:** Request the CDN URL above and parse the returned array.
-* **Display the Gallery:** For each item, show the image (or video thumbnail/player), title, and date.
-
-
+It checks retries, invalid records, missing previews, keyboard navigation, and video cleanup at 320 px and 1280 px.
